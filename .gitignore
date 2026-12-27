@@ -1,0 +1,19 @@
+# Dependencies and builds
+node_modules/
+dist/
+src/renderer/styles/tailwind.css
+
+# Personal data and local files
+/data/
+/data*.json
+*-backup.json
+.env
+*.lnk
+*.log
+*.zip
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
