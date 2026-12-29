@@ -21,7 +21,7 @@ $desktopShortcut = $shell.CreateShortcut($desktopShortcutPath)
 $desktopShortcut.TargetPath = $exePath
 $desktopShortcut.WorkingDirectory = Split-Path -Parent $exePath
 $desktopShortcut.IconLocation = "$iconPath,0"
-$desktopShortcut.Description = 'ClientTime — часовые пояса клиентов'
+$desktopShortcut.Description = 'ClientTime: what time it is for your clients'
 $desktopShortcut.Save()
 
 # 2. Start Menu shortcut
@@ -31,7 +31,7 @@ $startShortcut = $shell.CreateShortcut($startShortcutPath)
 $startShortcut.TargetPath = $exePath
 $startShortcut.WorkingDirectory = Split-Path -Parent $exePath
 $startShortcut.IconLocation = "$iconPath,0"
-$startShortcut.Description = 'ClientTime — часовые пояса клиентов'
+$startShortcut.Description = 'ClientTime: what time it is for your clients'
 $startShortcut.Save()
 
 # Refresh Windows Shell icon cache so Desktop & Start Menu show the updated icon immediately
@@ -54,7 +54,7 @@ Write-Output "  Start Menu: $startShortcutPath"
 if (-not $Silent) {
   Add-Type -AssemblyName PresentationFramework
   [System.Windows.MessageBox]::Show(
-    "Ярлыки ClientTime созданы на Рабочем столе и в меню Пуск!",
+    "ClientTime is ready. You will find its shortcuts on the Desktop and in the Start menu.",
     "ClientTime",
     "OK",
     "Information"

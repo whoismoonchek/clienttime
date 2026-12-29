@@ -1,10 +1,10 @@
 export const THEMES = [
-  { id: 'olive',    name: 'Олива (классика)',   bg: '#211f18', accent: '#c8b97e' },
-  { id: 'graphite', name: 'Графит',             bg: '#141416', accent: '#e4e4e7' },
-  { id: 'midnight', name: 'Полночь',            bg: '#11151d', accent: '#8cb4d9' },
-  { id: 'pine',     name: 'Хвоя',               bg: '#121a15', accent: '#90b889' },
-  { id: 'vintage',  name: 'Винтаж',             bg: '#1b1513', accent: '#dfb172' },
-  { id: 'windows',  name: 'Под обои Windows',   bg: '#181813', accent: '#d6d08c', dynamic: true }
+  { id: 'olive',    name: 'themeOlive', bg: '#211f18', accent: '#c8b97e' },
+  { id: 'graphite', name: 'themeGraphite', bg: '#141416', accent: '#e4e4e7' },
+  { id: 'midnight', name: 'themeMidnight', bg: '#11151d', accent: '#8cb4d9' },
+  { id: 'pine',     name: 'themePine', bg: '#121a15', accent: '#90b889' },
+  { id: 'vintage',  name: 'themeVintage', bg: '#1b1513', accent: '#dfb172' },
+  { id: 'windows',  name: 'themeWindows', bg: '#181813', accent: '#d6d08c', dynamic: true }
 ];
 
 export const THEME_VAR_KEYS = [

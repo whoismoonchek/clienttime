@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' data:; img-src 'self' data:;" />
-  <title>ClientTime — время клиентов</title>
+  <title>ClientTime: what time it is for your clients</title>
   <link rel="icon" type="image/png" href="../../assets/icon.png" />
   <link rel="stylesheet" href="../../node_modules/@fontsource/inter/400.css" />
   <link rel="stylesheet" href="../../node_modules/@fontsource/inter/500.css" />
@@ -24,13 +24,13 @@
       <span class="text-[12px] font-medium tracking-wide" style="color: var(--text-primary);">ClientTime</span>
     </div>
     <div class="win-titlebar-controls">
-      <button id="winMinBtn" class="win-ctrl-btn" aria-label="Свернуть" title="Свернуть" tabindex="-1">
+      <button id="winMinBtn" class="win-ctrl-btn" data-i18n-title="minimize" aria-label="Minimize" title="Minimize" tabindex="-1">
         <svg width="10" height="10" viewBox="0 0 10 10"><line x1="1" y1="5" x2="9" y2="5" stroke="currentColor" stroke-width="1.1"/></svg>
       </button>
-      <button id="winMaxBtn" class="win-ctrl-btn" aria-label="Развернуть" title="Развернуть" tabindex="-1">
+      <button id="winMaxBtn" class="win-ctrl-btn" data-i18n-title="maximize" aria-label="Maximize" title="Maximize" tabindex="-1">
         <svg id="winMaxIcon" width="10" height="10" viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>
       </button>
-      <button id="winCloseBtn" class="win-ctrl-btn is-close" aria-label="Закрыть" title="Закрыть" tabindex="-1">
+      <button id="winCloseBtn" class="win-ctrl-btn is-close" data-i18n-title="close" aria-label="Close" title="Close" tabindex="-1">
         <svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 1.5L8.5 8.5M8.5 1.5L1.5 8.5" stroke="currentColor" stroke-width="1.15"/></svg>
       </button>
     </div>
@@ -44,19 +44,19 @@
   <section id="editor" class="day-panel editor" aria-hidden="true">
     <form id="form">
       <div class="editor-head">
-        <h2 id="editorTitle">Новый клиент</h2>
-        <button type="button" id="closeEditorBtn" class="tool" title="Закрыть (Esc)">✕</button>
+        <h2 data-i18n="newClient" id="editorTitle">New client</h2>
+        <button type="button" id="closeEditorBtn" class="tool" data-i18n-title="closeEsc" title="Close (Esc)">✕</button>
       </div>
       <div class="editor-body">
-        <input id="nameInput" class="field" placeholder="Имя клиента или канала" autocomplete="off" required />
-        <input id="noteInput" class="field" placeholder="Заметка (пусто — покажется город)" autocomplete="off" />
-        <input id="zoneSearch" class="field" placeholder="Часовой пояс: Нью-Йорк, California, EST..." autocomplete="off" />
+        <input id="nameInput" class="field" data-i18n-placeholder="namePlaceholder" placeholder="Client or channel name" autocomplete="off" required />
+        <input id="noteInput" class="field" data-i18n-placeholder="notePlaceholder" placeholder="Note (leave empty to show the city)" autocomplete="off" />
+        <input id="zoneSearch" class="field" data-i18n-placeholder="zonePlaceholder" placeholder="Time zone: New York, California, EST..." autocomplete="off" />
         <div id="zoneList" class="zones"></div>
         <div id="swatches" class="swatches"></div>
       </div>
       <div class="editor-foot">
-        <button type="button" id="cancelBtn" class="btn">Отмена</button>
-        <button type="submit" class="btn primary">Сохранить</button>
+        <button data-i18n="cancel" type="button" id="cancelBtn" class="btn">Cancel</button>
+        <button data-i18n="save" type="submit" class="btn primary">Save</button>
       </div>
     </form>
   </section>
@@ -64,7 +64,7 @@
   <div id="leftCornerPill" class="corner-pill corner-pill-left">
     <div class="pill-tray-wrap">
       <div class="pill-tray">
-        <button id="openThemeBtn" class="pill-item-btn" data-tooltip="Палитра тем" data-side="right">
+        <button id="openThemeBtn" class="pill-item-btn" data-i18n-tooltip="themes" data-tooltip="Themes" data-side="right">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle>
             <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle>
@@ -73,14 +73,21 @@
             <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path>
           </svg>
         </button>
-        <button id="exportJsonBtn" class="pill-item-btn" data-tooltip="Экспорт JSON" data-side="right">
+        <button id="openLanguageBtn" class="pill-item-btn" data-i18n-tooltip="language" data-tooltip="Language" data-side="right">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+        </button>
+        <button id="exportJsonBtn" class="pill-item-btn" data-i18n-tooltip="exportJson" data-tooltip="Export JSON" data-side="right">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
             <polyline points="7 10 12 15 17 10"></polyline>
             <line x1="12" y1="15" x2="12" y2="3"></line>
           </svg>
         </button>
-        <button id="importJsonBtn" class="pill-item-btn" data-tooltip="Импорт JSON" data-side="right">
+        <button id="importJsonBtn" class="pill-item-btn" data-i18n-tooltip="importJson" data-tooltip="Import JSON" data-side="right">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
             <polyline points="17 8 12 3 7 8"></polyline>
@@ -90,7 +97,7 @@
         <div class="pill-divider"></div>
       </div>
     </div>
-    <button id="leftGearBtn" class="pill-anchor-gear" aria-label="Настройки">
+    <button id="leftGearBtn" class="pill-anchor-gear" data-i18n-label="settings" aria-label="Settings">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="3"></circle>
         <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -102,7 +109,7 @@
   <div id="rightCornerPill" class="corner-pill corner-pill-right">
     <div class="pill-tray-wrap">
       <div class="pill-tray">
-        <button id="openSearchBtn" class="pill-item-btn" data-tooltip="Поиск (Ctrl+K)" data-side="left">
+        <button id="openSearchBtn" class="pill-item-btn" data-i18n-tooltip="search" data-tooltip="Search (Ctrl+K)" data-side="left">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -111,7 +118,7 @@
         <div class="pill-divider"></div>
       </div>
     </div>
-    <button id="fabAddBtn" class="pill-anchor-fab" aria-label="Добавить клиента">
+    <button id="fabAddBtn" class="pill-anchor-fab" data-i18n-label="addClient" aria-label="Add a client">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
         <line x1="12" y1="5" x2="12" y2="19"></line>
         <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -121,15 +128,24 @@
 
   <div id="pillTooltip" class="pill-tooltip"></div>
 
+  <!-- Language Picker Popover -->
+  <div id="languagePopover" class="floating-popover w-[220px] p-4" style="bottom: 24px; left: 82px;">
+    <div class="flex items-center justify-between mb-3">
+      <span data-i18n="language" class="text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Language</span>
+      <button class="close-popover-btn text-xs" data-i18n-label="close" style="color: var(--text-muted);">✕</button>
+    </div>
+    <div id="languageList" class="space-y-1.5"></div>
+  </div>
+
   <!-- Theme Picker Popover -->
   <div id="themePopover" class="floating-popover w-[275px] p-4" style="bottom: 24px; left: 82px;">
     <div class="flex items-center justify-between mb-3">
-      <span class="text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Палитра тем</span>
+      <span data-i18n="themes" class="text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Themes</span>
       <button class="close-popover-btn text-xs" style="color: var(--text-muted);">✕</button>
     </div>
     <div id="themeList" class="space-y-1.5 mb-3"></div>
     <div class="pt-3 border-t flex items-center justify-between" style="border-color: var(--border-subtle);">
-      <span class="text-xs font-medium" style="color: var(--text-secondary);">Ambient-свечение</span>
+      <span data-i18n="glow" class="text-xs font-medium" style="color: var(--text-secondary);">Background glow</span>
       <button id="toggleGlowBtn" class="w-10 h-5 rounded-full relative transition-colors" style="background: var(--accent);">
         <span id="toggleGlowDot" class="block w-4 h-4 rounded-full bg-[#181813] absolute top-0.5 left-0.5 transition-transform translate-x-5"></span>
       </button>
@@ -143,7 +159,7 @@
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
       </svg>
-      <input id="searchInput" type="text" placeholder="Поиск клиента..."
+      <input id="searchInput" type="text" data-i18n-placeholder="searchPlaceholder" placeholder="Search clients..."
              class="w-full bg-transparent text-sm outline-none placeholder:text-[var(--text-muted)]"
              style="color: var(--text-primary);" autocomplete="off" />
       <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-[11px] font-mono" style="color: var(--text-muted);">Esc</kbd>

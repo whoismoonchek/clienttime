@@ -1,7 +1,7 @@
 {
   "name": "clienttime",
-  "version": "1.0.0",
-  "description": "ClientTime — часовые пояса клиентов",
+  "version": "1.1.0",
+  "description": "ClientTime: what time it is for your clients",
   "main": "src/main/main.js",
   "author": "whoismoonchek",
   "license": "MIT",

@@ -20,6 +20,7 @@ const {
   sanitizeClients
 } = require('./storage');
 const { getWindowsWallpaperTheme } = require('./wallpaperTheme');
+const { DIALOG_TEXTS, resolveLanguage } = require('./language');
 
 let mainWindow = null;
 let saveBoundsTimer = null;
@@ -103,7 +104,9 @@ function createMainWindow() {
   mainWindow = new BrowserWindow(windowOptions);
   mainWindow.setMenuBarVisibility(false);
 
-  mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'));
+  mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'), {
+    query: { lang: resolveLanguage(loadAppData().language) }
+  });
 
   mainWindow.once('ready-to-show', () => {
     if (saved && saved.isMaximized) {
@@ -184,12 +187,13 @@ function registerIpcHandlers() {
   // Native Export / Import JSON dialogs
   ipcMain.handle('clienttime:export-json', async (_event, stateToExport, suggestedFileName) => {
     if (!mainWindow || mainWindow.isDestroyed()) return { ok: false, canceled: true };
+    const texts = DIALOG_TEXTS[resolveLanguage(loadAppData().language)];
     const { canceled, filePath } = await dialog.showSaveDialog(mainWindow, {
-      title: 'Экспорт бэкапа ClientTime',
+      title: texts.exportTitle,
       defaultPath: suggestedFileName || 'client-time-backup.json',
       filters: [
-        { name: 'JSON файлы', extensions: ['json'] },
-        { name: 'Все файлы', extensions: ['*'] }
+        { name: texts.json, extensions: ['json'] },
+        { name: texts.all, extensions: ['*'] }
       ]
     });
 
@@ -208,12 +212,13 @@ function registerIpcHandlers() {
 
   ipcMain.handle('clienttime:import-json', async () => {
     if (!mainWindow || mainWindow.isDestroyed()) return { ok: false, canceled: true };
+    const texts = DIALOG_TEXTS[resolveLanguage(loadAppData().language)];
     const { canceled, filePaths } = await dialog.showOpenDialog(mainWindow, {
-      title: 'Импорт бэкапа ClientTime',
+      title: texts.importTitle,
       properties: ['openFile'],
       filters: [
-        { name: 'JSON файлы', extensions: ['json'] },
-        { name: 'Все файлы', extensions: ['*'] }
+        { name: texts.json, extensions: ['json'] },
+        { name: texts.all, extensions: ['*'] }
       ]
     });
 
@@ -227,7 +232,7 @@ function registerIpcHandlers() {
       const list = Array.isArray(parsed) ? parsed : parsed && parsed.clients;
       const clients = Array.isArray(list) ? sanitizeClients(list) : null;
       if (!clients || (list.length && !clients.length)) {
-        throw new Error('Это не список клиентов ClientTime');
+        throw new Error('Not a ClientTime client list');
       }
       backupDataFile('before-import');
       const merged = { ...loadAppData(), clients };

@@ -3,13 +3,14 @@ import {
   curatedSet, ALL_ZONES, localTz, getParts, getTzOffsetMinutes, getDayNumber,
   getTzAbbr, formatUtcOffset, formatDiffFromLocal, getZoneInfo, escapeHtml
 } from './zones.js';
+import { LANGUAGES, getLanguage, getStartLanguage, setLanguage, applyTexts, t } from './i18n.js';
 
 const api = window.clienttime;
 const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const HAND_COLORS = ['#c8b97e', '#8cb4d9', '#90b889', '#29c3cc', '#e8945c', '#e06c75', '#a58ce0', '#d8d6cc'];
 const STORE_KEY = 'clienttime_state'; // browser fallback only
 
-let state = { theme: 'olive', ambientGlow: true, clients: [] };
+let state = { language: null, theme: 'olive', ambientGlow: true, clients: [] };
 let windowsThemeCache = null;
 let editingId = null;
 let editorOpen = false;
@@ -23,7 +24,7 @@ let tickTimer = null;
 const ids = [
   'grid', 'ambientLayer', 'dayBackdrop', 'editor', 'editorTitle', 'form', 'nameInput', 'noteInput', 'zoneSearch',
   'zoneList', 'swatches', 'closeEditorBtn', 'cancelBtn', 'leftCornerPill', 'rightCornerPill', 'pillTooltip',
-  'openThemeBtn', 'themePopover', 'themeList', 'toggleGlowBtn', 'toggleGlowDot', 'exportJsonBtn', 'importJsonBtn',
+  'openThemeBtn', 'openLanguageBtn', 'languagePopover', 'languageList', 'themePopover', 'themeList', 'toggleGlowBtn', 'toggleGlowDot', 'exportJsonBtn', 'importJsonBtn',
   'importFileInput', 'leftGearBtn', 'openSearchBtn', 'fabAddBtn', 'searchBackdrop', 'searchModal', 'searchInput',
   'searchResults', 'toast', 'winMinBtn', 'winMaxBtn', 'winMaxIcon', 'winCloseBtn'
 ];
@@ -53,7 +54,7 @@ async function saveState() {
     else localStorage.setItem(STORE_KEY, JSON.stringify(state));
   } catch (err) {
     console.error('Failed to save:', err);
-    showToast('Ошибка сохранения');
+    showToast(t('toastSaveError'));
   }
 }
 
@@ -61,17 +62,17 @@ async function saveState() {
 function updateMaximizeIcon(isMaximized) {
   if (!els.winMaxIcon) return;
   if (isMaximized) {
-    els.winMaxBtn.setAttribute('aria-label', 'Восстановить');
-    els.winMaxBtn.setAttribute('title', 'Восстановить');
+    els.winMaxBtn.dataset.i18nTitle = 'restore';
     els.winMaxIcon.innerHTML = `
       <rect x="2.8" y="1.2" width="6" height="6" fill="none" stroke="currentColor" stroke-width="1.05"/>
       <rect x="1.2" y="2.8" width="6" height="6" fill="var(--bg-titlebar)" stroke="currentColor" stroke-width="1.05"/>
     `;
   } else {
-    els.winMaxBtn.setAttribute('aria-label', 'Развернуть');
-    els.winMaxBtn.setAttribute('title', 'Развернуть');
+    els.winMaxBtn.dataset.i18nTitle = 'maximize';
     els.winMaxIcon.innerHTML = `<rect x="1.5" y="1.5" width="7" height="7" fill="none" stroke="currentColor" stroke-width="1.1"/>`;
   }
+  els.winMaxBtn.title = t(els.winMaxBtn.dataset.i18nTitle);
+  els.winMaxBtn.setAttribute('aria-label', els.winMaxBtn.title);
 }
 
 function setupWindowControls() {
@@ -97,7 +98,7 @@ function showToast(msg, onUndo = null) {
   if (onUndo) {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.textContent = 'Отменить';
+    btn.textContent = t('undo');
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       els.toast.classList.remove('show', 'has-action');
@@ -214,10 +215,10 @@ function applyTheme() {
 
 function renderThemeList() {
   els.themeList.innerHTML = '';
-  THEMES.forEach((t) => {
-    const active = state.theme === t.id;
-    const previewBg = t.dynamic && windowsThemeCache ? windowsThemeCache.previewBg : t.bg;
-    const previewAccent = t.dynamic && windowsThemeCache ? windowsThemeCache.previewAccent : t.accent;
+  THEMES.forEach((theme) => {
+    const active = state.theme === theme.id;
+    const previewBg = theme.dynamic && windowsThemeCache ? windowsThemeCache.previewBg : theme.bg;
+    const previewAccent = theme.dynamic && windowsThemeCache ? windowsThemeCache.previewAccent : theme.accent;
 
     const btn = document.createElement('button');
     btn.className = 'w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium border transition-colors';
@@ -229,19 +230,47 @@ function renderThemeList() {
         <span class="w-4 h-4 rounded-full border border-white/20 flex items-center justify-center shrink-0" style="background:${previewBg}">
           <span class="w-2 h-2 rounded-full" style="background:${previewAccent}"></span>
         </span>
-        <span>${escapeHtml(t.name)}</span>
+        <span>${t(theme.name)}</span>
       </span>
       ${active ? '<span style="color:var(--accent)">●</span>' : ''}
     `;
     btn.addEventListener('click', async () => {
-      state.theme = t.id;
-      if (t.id === 'windows') {
+      state.theme = theme.id;
+      if (theme.id === 'windows') {
         await fetchWindowsTheme();
       }
       saveState();
       applyTheme();
     });
     els.themeList.appendChild(btn);
+  });
+}
+
+// --- Language ---
+function changeLanguage(id) {
+  state.language = id;
+  saveState();
+  setLanguage(id);
+  applyTexts();
+  renderLanguageList();
+  renderThemeList();
+  renderGrid();
+}
+
+function renderLanguageList() {
+  els.languageList.innerHTML = '';
+  LANGUAGES.forEach(({ id, name }) => {
+    const active = id === getLanguage();
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.lang = id;
+    btn.className = 'w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium border transition-colors';
+    btn.style.background = active ? 'var(--bg-card-hover)' : 'var(--bg-input)';
+    btn.style.borderColor = active ? 'var(--accent)' : 'var(--border-subtle)';
+    btn.style.color = 'var(--text-primary)';
+    btn.innerHTML = `<span>${name}</span>${active ? '<span style="color:var(--accent)">●</span>' : ''}`;
+    btn.addEventListener('click', () => changeLanguage(id));
+    els.languageList.appendChild(btn);
   });
 }
 
@@ -263,8 +292,8 @@ function createCard(client) {
   card.tabIndex = 0;
   card.innerHTML = `
     <div class="card-tools">
-      <button type="button" class="tool edit" title="Редактировать">${PEN}</button>
-      <button type="button" class="tool del" title="Удалить">✕</button>
+      <button type="button" class="tool edit" title="${t('edit')}" aria-label="${t('edit')}">${PEN}</button>
+      <button type="button" class="tool del" title="${t('remove')}" aria-label="${t('remove')}">✕</button>
     </div>
     <div class="digital">--:--</div>
     <svg class="dial" viewBox="0 0 120 120" aria-hidden="true">
@@ -319,7 +348,7 @@ function renderGrid() {
   cards = state.clients.map(createCard);
   els.grid.replaceChildren(...cards.map((c) => c.el));
   if (!cards.length) {
-    els.grid.innerHTML = '<div class="empty"><strong>Пока нет клиентов</strong>Нажми «+», чтобы добавить первый часовой пояс.</div>';
+    els.grid.innerHTML = `<div class="empty"><strong>${t('emptyTitle')}</strong>${t('emptyText')}</div>`;
   }
   updateClocks();
 
@@ -361,10 +390,14 @@ function updateClocks() {
     const zone = getZoneInfo(client.tz);
     const offset = getTzOffsetMinutes(now, client.tz);
     const abbr = getTzAbbr(now, client.tz);
-    const base = client.note.trim() || `${zone.city.split(' / ')[0]} · ${abbr || formatUtcOffset(offset)}`;
+    const base = client.note.trim() || `${zone.city.split(/ [/(]/)[0]} · ${abbr || formatUtcOffset(offset)}`;
     const day = getDayNumber(now, client.tz) - localDay;
-    card.note.innerHTML = escapeHtml(base) + (day ? ` <b>· ${day < 0 ? 'вчера' : 'завтра'}</b>` : '');
-    card.el.title = `${zone.city} (${formatUtcOffset(offset)}) · Разница: ${formatDiffFromLocal(offset - localOffset)}`;
+    card.note.innerHTML = escapeHtml(base) + (day ? ` <b>· ${day < 0 ? t('yesterday') : t('tomorrow')}</b>` : '');
+    card.el.title = t('cardTitle', {
+      city: zone.city,
+      offset: formatUtcOffset(offset),
+      diff: formatDiffFromLocal(offset - localOffset)
+    });
   });
 }
 
@@ -388,7 +421,7 @@ function deleteClient(id, card) {
     const [removed] = state.clients.splice(index, 1);
     saveState();
     renderGrid();
-    showToast(`Удалено: ${removed.name}`, () => {
+    showToast(t('toastDeleted', { name: removed.name }), () => {
       state.clients.splice(index, 0, removed);
       saveState();
       renderGrid();
@@ -413,7 +446,7 @@ function renderSwatches() {
     b.type = 'button';
     b.className = `swatch ${color === selectedColor ? 'active' : ''}`;
     b.style.background = color;
-    b.setAttribute('aria-label', `Цвет ${color}`);
+    b.setAttribute('aria-label', t('color', { color }));
     b.addEventListener('click', () => {
       selectedColor = color;
       renderSwatches();
@@ -433,7 +466,7 @@ function renderZones() {
   }).slice(0, 40);
   if (!q && !matches.some((z) => z.tz === selectedZone)) matches.unshift(getZoneInfo(selectedZone));
 
-  els.zoneList.innerHTML = matches.length ? '' : '<div class="zone">Часовой пояс не найден</div>';
+  els.zoneList.innerHTML = matches.length ? '' : `<div class="zone">${t('zoneNotFound')}</div>`;
   matches.forEach((z) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -454,7 +487,7 @@ function openEditor(id = null) {
   editingId = id;
   editorOpen = true;
   const client = state.clients.find((c) => c.id === id);
-  els.editorTitle.textContent = client ? 'Редактировать' : 'Новый клиент';
+  els.editorTitle.textContent = client ? t('editClient') : t('newClient');
   els.nameInput.value = client?.name || '';
   els.noteInput.value = client?.note || '';
   els.zoneSearch.value = '';
@@ -515,12 +548,13 @@ function submitEditor(e) {
   renderGrid();
   closeEditor();
   if (!existing) cards[cards.length - 1].el.scrollIntoView({ block: 'nearest' });
-  showToast(existing ? 'Сохранено' : `Добавлен: ${name}`);
+  showToast(existing ? t('toastSaved') : t('toastAdded', { name }));
 }
 
 // --- Popovers & search ---
 function closeAllPopovers() {
   els.themePopover.classList.remove('open');
+  els.languagePopover.classList.remove('open');
 }
 
 function openSearch() {
@@ -545,7 +579,7 @@ function renderSearch() {
   const now = new Date();
   const hits = state.clients.filter((c) =>
     [c.name, c.note, getZoneInfo(c.tz).city, c.tz].some((v) => v.toLowerCase().includes(q)));
-  els.searchResults.innerHTML = hits.length ? '' : '<div class="text-xs text-center py-6" style="color: var(--text-muted);">Ничего не найдено</div>';
+  els.searchResults.innerHTML = hits.length ? '' : `<div class="text-xs text-center py-6" style="color: var(--text-muted);">${t('nothingFound')}</div>`;
   hits.forEach((c) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -566,15 +600,15 @@ function renderSearch() {
 function afterImport(count) {
   saveState();
   renderGrid();
-  showToast(`Импортировано: ${count}`);
+  showToast(t('toastImported', { n: count }));
 }
 
 async function exportClients() {
   const payload = { clients: state.clients, exportedAt: new Date().toISOString() };
   if (api?.storage?.exportJson) {
     const res = await api.storage.exportJson(state, 'client-time-backup.json');
-    if (res?.ok) showToast('Список экспортирован');
-    else if (res && !res.canceled) showToast('Не удалось сохранить файл');
+    if (res?.ok) showToast(t('toastExported'));
+    else if (res && !res.canceled) showToast(t('toastExportFailed'));
     return;
   }
   const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
@@ -591,9 +625,9 @@ async function importClients() {
   if (res?.ok) {
     state = res.state;
     renderGrid();
-    showToast(`Импортировано: ${state.clients.length}`);
+    showToast(t('toastImported', { n: state.clients.length }));
   } else if (res && !res.canceled) {
-    showToast('Это не список клиентов — данные не тронуты');
+    showToast(t('toastNotClients'));
   }
 }
 
@@ -614,12 +648,20 @@ function bindEvents() {
   els.openThemeBtn.addEventListener('click', async (e) => {
     e.stopPropagation();
     if (els.themePopover.classList.contains('open')) return closeAllPopovers();
+    closeAllPopovers();
     els.themePopover.classList.add('open');
     await fetchWindowsTheme();
     renderThemeList();
   });
   els.themePopover.addEventListener('click', (e) => e.stopPropagation());
-  els.themePopover.querySelector('.close-popover-btn').addEventListener('click', closeAllPopovers);
+  els.openLanguageBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const wasOpen = els.languagePopover.classList.contains('open');
+    closeAllPopovers();
+    if (!wasOpen) els.languagePopover.classList.add('open');
+  });
+  els.languagePopover.addEventListener('click', (e) => e.stopPropagation());
+  document.querySelectorAll('.close-popover-btn').forEach((btn) => btn.addEventListener('click', closeAllPopovers));
   els.toggleGlowBtn.addEventListener('click', () => {
     state.ambientGlow = !state.ambientGlow;
     saveState();
@@ -639,7 +681,7 @@ function bindEvents() {
       state.clients = valid.map((c) => ({ id: c.id || newId(), name: c.name, note: c.note || '', tz: c.tz, color: c.color || HAND_COLORS[0] }));
       afterImport(valid.length);
     } catch {
-      showToast('Это не список клиентов — данные не тронуты');
+      showToast(t('toastNotClients'));
     }
     els.importFileInput.value = '';
   });
@@ -672,6 +714,9 @@ function bindEvents() {
 }
 
 async function init() {
+  setLanguage(getStartLanguage());
+  applyTexts();
+  renderLanguageList();
   setupWindowControls();
   setupCornerPills();
   setupPillTooltips();

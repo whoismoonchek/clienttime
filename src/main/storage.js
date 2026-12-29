@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { app } = require('electron');
+const { LANGUAGES } = require('./language');
 
 const APP_DIR_NAME = 'ClientTime';
 
@@ -23,7 +24,7 @@ function getWindowStateFilePath() {
 }
 
 function createDefaultState() {
-  return { theme: 'olive', ambientGlow: true, clients: [] };
+  return { language: null, theme: 'olive', ambientGlow: true, clients: [] }; // language null: use the Windows language
 }
 
 // An unknown time zone would make Intl throw and stop every clock
@@ -51,6 +52,7 @@ function sanitizeClients(list) {
 function sanitizeState(parsed) {
   if (!parsed || typeof parsed !== 'object') return createDefaultState();
   return {
+    language: LANGUAGES.includes(parsed.language) ? parsed.language : null,
     theme: VALID_THEMES.has(parsed.theme) ? parsed.theme : 'olive',
     ambientGlow: parsed.ambientGlow !== undefined ? Boolean(parsed.ambientGlow) : true,
     clients: Array.isArray(parsed.clients) ? sanitizeClients(parsed.clients) : []

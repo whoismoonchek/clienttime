@@ -12,10 +12,11 @@ English | [Русский](README.ru.md)
 - **Your notes.** Write a note under the name or leave it empty to see the city.
 - **Yesterday or tomorrow.** The card tells you when a client already has another date.
 - **The difference with you.** Hover over a clock to see the city, UTC offset and how many hours apart you are.
-- **Your order.** Drag the cards, pick a colour for each clock, undo a delete.
-- **Six themes.** One of them takes its colours from your Windows wallpaper.
+- **Your order.** Drag the cards, pick a color for each clock, undo a delete.
+- **Six themes.** One of them takes its colors from your Windows wallpaper.
+- **Four languages.** English, Polish, Ukrainian and Russian. The app opens in your Windows language, and the globe button in the gear menu changes it.
 
-## Try it
+## How to start
 
 You need Windows and [Node.js](https://nodejs.org).
 
@@ -41,13 +42,24 @@ Your clients are saved in one file on your computer: `%APPDATA%\ClientTime\data.
 
 ## Good to know
 
-- The interface is only in Russian for now.
 - There's no sync. To move to another computer, use **Export** on the old one and **Import** on the new one.
 - Import replaces the whole list. The previous one stays next to the data file as a copy.
 - The shortcuts open the app from the folder you unpacked, so don't delete it.
 
 ## Who made this
 
-I'm [whoismoonchek](https://github.com/whoismoonchek), a graphic designer. I built this with the help of AI, to see at a glance what time it is for my clients. My other projects are [DayFlow](https://github.com/whoismoonchek/dayflow) and [Design Radar](https://github.com/whoismoonchek/design-radar).
+I'm [whoismoonchek](https://github.com/whoismoonchek), a graphic designer. I built this app with the help of AI, to see at a glance what time it is for my clients.
+
+## The Design Radar family
+
+Small free tools for designers, all by one person. They live together in [Design Radar](https://github.com/whoismoonchek/design-radar).
+
+| | Project | What it does |
+|---|---|---|
+| <img src="https://raw.githubusercontent.com/whoismoonchek/design-radar/main/brand/icons/design-jobs-radar.png" width="40" alt=""> | **[Design Jobs Radar](https://github.com/whoismoonchek/design-jobs-radar)** | Telegram bot: finds fresh graphic design jobs in Poland and compares them with your skills |
+| <img src="https://raw.githubusercontent.com/whoismoonchek/design-radar/main/brand/icons/design-trends-radar.png" width="40" alt=""> | **[Design Trends Radar](https://github.com/whoismoonchek/design-trends-radar)** | Telegram bot: sums up the design week |
+| <img src="https://raw.githubusercontent.com/whoismoonchek/design-radar/main/brand/icons/clienttime.png" width="40" alt=""> | **[ClientTime](https://github.com/whoismoonchek/clienttime)** | Windows app: shows what time it is for each of your clients |
+| <img src="https://raw.githubusercontent.com/whoismoonchek/design-radar/main/brand/icons/dayflow.png" width="40" alt=""> | **[DayFlow](https://github.com/whoismoonchek/dayflow)** | Windows app: a calm calendar for daily tasks |
+| <img src="https://raw.githubusercontent.com/whoismoonchek/design-radar/main/brand/icons/chat-folders-for-gemini.png" width="40" alt=""> | **[Chat Folders for Gemini](https://github.com/whoismoonchek/chat-folders-for-gemini)** | Firefox extension: folders for your Gemini chats |
 
 [MIT license](LICENSE)
