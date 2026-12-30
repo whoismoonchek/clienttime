@@ -502,7 +502,7 @@ html, body {
 }
 
 /* =====================================================================
-   ClientTime: clock cards (same surface and motion as DayFlow's cells)
+   ClientTime: clock cards
    ===================================================================== */
 .board { position: relative; z-index: 10; flex: 1; min-height: 0; overflow-y: auto; }
 .grid-clocks {

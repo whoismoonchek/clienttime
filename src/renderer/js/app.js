@@ -429,7 +429,7 @@ function deleteClient(id, card) {
   };
 }
 
-// --- Add / edit window (grows out of the card or the + button, like a day in DayFlow) ---
+// --- Add / edit window (grows out of the card or the + button) ---
 function sourceTransform(source, panelRect) {
   const r = source.getBoundingClientRect();
   return `translate(${r.left - panelRect.left}px, ${r.top - panelRect.top}px) scale(${r.width / panelRect.width}, ${r.height / panelRect.height})`;
