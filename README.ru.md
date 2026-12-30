@@ -1,4 +1,4 @@
-![ClientTime](docs/images/banner.png)
+![ClientTime](docs/images/banner.svg)
 
 [English](README.md) | Русский
 
