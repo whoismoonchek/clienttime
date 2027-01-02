@@ -1,4 +1,4 @@
-![clienttime](docs/images/banner.svg)
+![clienttime](docs/images/banner.webp)
 
 [English](README.md) | Русский
 
